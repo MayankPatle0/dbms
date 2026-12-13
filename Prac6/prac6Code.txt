@@ -1,0 +1,76 @@
+
+-- 1. CREATE TABLES WITH CONSTRAINTS
+
+CREATE TABLE Hotel (
+    Hotel_ID INT PRIMARY KEY,
+    Hotel_Name VARCHAR(50) NOT NULL,
+    City VARCHAR(30) NOT NULL,
+    Phone VARCHAR(15) UNIQUE
+);
+
+CREATE TABLE Room (
+    Room_ID INT PRIMARY KEY,
+    Room_No INT NOT NULL UNIQUE,
+    Room_Type VARCHAR(20) NOT NULL,
+    Price DECIMAL(10,2) CHECK(Price>0),
+    Hotel_ID INT,
+    FOREIGN KEY (Hotel_ID) REFERENCES Hotel(Hotel_ID)
+);
+
+CREATE TABLE Customer (
+    Customer_ID INT PRIMARY KEY,
+    Customer_Name VARCHAR(50) NOT NULL,
+    Phone VARCHAR(15) NOT NULL UNIQUE,
+    Email VARCHAR(50) UNIQUE
+);
+
+CREATE TABLE Booking (
+    Booking_ID INT PRIMARY KEY,
+    Customer_ID INT,
+    Room_ID INT,
+    Check_In DATE NOT NULL,
+    Check_Out DATE NOT NULL,
+    Status VARCHAR(20) DEFAULT 'Confirmed',
+    CHECK(Check_Out>Check_In),
+    FOREIGN KEY (Customer_ID) REFERENCES Customer(Customer_ID),
+    FOREIGN KEY (Room_ID) REFERENCES Room(Room_ID)
+);
+
+CREATE TABLE Payment (
+    Payment_ID INT PRIMARY KEY,
+    Booking_ID INT UNIQUE,
+    Amount DECIMAL(10,2) CHECK(Amount>0),
+    Payment_Mode VARCHAR(20) NOT NULL,
+    FOREIGN KEY (Booking_ID) REFERENCES Booking(Booking_ID)
+);
+
+-- 2. INSERT RECORDS
+
+INSERT INTO Hotel VALUES
+(1,'Grand Palace','Mumbai','9876543210');
+
+INSERT INTO Room VALUES
+(101,101,'Single',2500,1),
+(102,102,'Double',3500,1);
+
+INSERT INTO Customer VALUES
+(1,'Raj Verma','9111111111','raj@gmail.com'),
+(2,'Priya Shah','9222222222','priya@gmail.com');
+
+INSERT INTO Booking
+(Booking_ID,Customer_ID,Room_ID,Check_In,Check_Out)
+VALUES
+(1,1,101,'2026-09-01','2026-09-03'),
+(2,2,102,'2026-09-05','2026-09-08');
+
+INSERT INTO Payment VALUES
+(1,1,5000,'UPI'),
+(2,2,7000,'Card');
+
+-- 3. DISPLAY RECORDS
+
+SELECT * FROM Hotel;
+SELECT * FROM Room;
+SELECT * FROM Customer;
+SELECT * FROM Booking;
+SELECT * FROM Payment;

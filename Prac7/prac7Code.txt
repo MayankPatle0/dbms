@@ -1,0 +1,53 @@
+
+-- 1. CREATE TABLES
+
+CREATE TABLE Room (
+    Room_ID INT PRIMARY KEY,
+    Room_Type VARCHAR(20),
+    Price DECIMAL(10,2)
+);
+
+CREATE TABLE Payment (
+    Payment_ID INT PRIMARY KEY,
+    Amount DECIMAL(10,2),
+    Payment_Mode VARCHAR(20)
+);
+
+-- 2. INSERT RECORDS
+
+INSERT INTO Room VALUES
+(101,'Single',2000),(102,'Double',3500),
+(103,'Single',1800),(104,'Deluxe',5000);
+
+INSERT INTO Payment VALUES
+(1,7000,'UPI'),(2,6000,'Cash'),
+(3,5000,'UPI'),(4,8000,'Card');
+
+-- 3. AGGREGATE FUNCTIONS
+
+SELECT COUNT(*) AS Total_Rooms,
+SUM(Price) AS Total_Price,
+AVG(Price) AS Average_Price,
+MAX(Price) AS Maximum_Price,
+MIN(Price) AS Minimum_Price
+FROM Room;
+
+-- 4. ORDER BY
+
+SELECT * FROM Room ORDER BY Price ASC;
+SELECT * FROM Room ORDER BY Price DESC;
+
+-- 5. GROUP BY
+
+SELECT Room_Type,COUNT(*) AS Total
+FROM Room GROUP BY Room_Type;
+
+SELECT Payment_Mode,SUM(Amount) AS Total
+FROM Payment GROUP BY Payment_Mode;
+
+-- 6. HAVING
+
+SELECT Room_Type,COUNT(*) AS Total
+FROM Room
+GROUP BY Room_Type
+HAVING COUNT(*) > 1;
