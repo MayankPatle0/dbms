@@ -1,0 +1,84 @@
+-- 1. SCHEMA CREATION
+CREATE TABLE Customer (
+    Customer_ID INT PRIMARY KEY,
+    Customer_Name VARCHAR(30)
+);
+
+CREATE TABLE Room (
+    Room_ID INT PRIMARY KEY,
+    Room_Type VARCHAR(20),
+    Price INT
+);
+
+CREATE TABLE Booking (
+    Booking_ID INT PRIMARY KEY,
+    Customer_ID INT,
+    Room_ID INT,
+    FOREIGN KEY (Customer_ID) REFERENCES Customer(Customer_ID),
+    FOREIGN KEY (Room_ID) REFERENCES Room(Room_ID)
+);
+
+CREATE TABLE Payment (
+    Payment_ID INT PRIMARY KEY,
+    Booking_ID INT,
+    Amount INT,
+    FOREIGN KEY (Booking_ID) REFERENCES Booking(Booking_ID)
+);
+
+-- 2. DATA INSERTION
+INSERT INTO Customer VALUES 
+(1, 'Rahul'),
+(2, 'Aman');
+
+INSERT INTO Room VALUES 
+(101, 'Single', 2000),
+(102, 'Double', 3000);
+
+INSERT INTO Booking VALUES 
+(1001, 1, 102),
+(1002, 2, 101);
+
+INSERT INTO Payment VALUES 
+(501, 1001, 6000),
+(502, 1002, 4000);
+
+-- 3. STORED PROCEDURE
+DELIMITER //
+CREATE PROCEDURE GetBooking (IN cid INT)
+BEGIN
+    SELECT b.Booking_ID, c.Customer_Name, r.Room_Type, r.Price
+    FROM Booking b
+    JOIN Customer c ON b.Customer_ID = c.Customer_ID
+    JOIN Room r ON b.Room_ID = r.Room_ID
+    WHERE b.Customer_ID = cid;
+END //
+DELIMITER ;
+
+CALL GetBooking(1);
+
+-- 4. CURSOR
+DELIMITER //
+CREATE PROCEDURE TotalPayment()
+BEGIN
+    DECLARE done INT DEFAULT 0;
+    DECLARE amt INT;
+    DECLARE total INT DEFAULT 0;
+    
+    DECLARE pay_cur CURSOR FOR SELECT Amount FROM Payment;
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;
+    
+    OPEN pay_cur;
+    read_loop: LOOP
+        FETCH pay_cur INTO amt;
+        IF done = 1 THEN
+            LEAVE read_loop;
+        END IF;
+        SET total = total + amt;
+    END LOOP;
+    CLOSE pay_cur;
+    
+    SELECT total AS Total_Payment;
+END //
+DELIMITER ;
+
+CALL TotalPayment();

@@ -1,0 +1,77 @@
+-- 1. SCHEMA CREATION
+CREATE TABLE Customer (
+    Customer_ID INT PRIMARY KEY,
+    Customer_Name VARCHAR(30),
+    City VARCHAR(20)
+);
+
+CREATE TABLE Room (
+    Room_ID INT PRIMARY KEY,
+    Room_Type VARCHAR(20),
+    Price INT
+);
+
+CREATE TABLE Booking (
+    Booking_ID INT PRIMARY KEY,
+    Customer_ID INT,
+    Room_ID INT,
+    FOREIGN KEY (Customer_ID) REFERENCES Customer(Customer_ID),
+    FOREIGN KEY (Room_ID) REFERENCES Room(Room_ID)
+);
+
+CREATE TABLE Employee (
+    Emp_ID INT PRIMARY KEY,
+    Emp_Name VARCHAR(30),
+    Dept VARCHAR(20),
+    Salary INT
+);
+
+-- 2. DATA INSERTION
+INSERT INTO Customer VALUES 
+(1, 'Arjun', 'Mumbai'),
+(2, 'Sneha', 'Pune'),
+(3, 'Karan', 'Delhi');
+
+INSERT INTO Room VALUES 
+(101, 'Single', 1500),
+(102, 'Deluxe', 4000),
+(103, 'Suite', 6000);
+
+INSERT INTO Booking VALUES 
+(501, 1, 101),
+(502, 2, 103);
+
+INSERT INTO Employee VALUES 
+(1, 'Rahul', 'Reception', 25000),
+(2, 'Neha', 'Finance', 35000),
+(3, 'Rohit', 'Management', 45000);
+
+-- 3. SUBQUERIES
+-- Q1. Scalar Subquery 
+SELECT Room_ID, Room_Type, Price 
+FROM Room 
+WHERE Price > (SELECT AVG(Price) FROM Room);
+
+-- Q2. Single-Row Subquery 
+SELECT Emp_ID, Emp_Name, Salary 
+FROM Employee 
+WHERE Salary > (SELECT Salary FROM Employee WHERE Emp_Name = 'Rahul');
+
+-- Q3. Multi-Row Subquery using IN 
+SELECT Customer_ID, Customer_Name 
+FROM Customer 
+WHERE Customer_ID IN (SELECT Customer_ID FROM Booking);
+
+-- Q4. Multi-Row Subquery using NOT IN 
+SELECT Customer_ID, Customer_Name 
+FROM Customer 
+WHERE Customer_ID NOT IN (SELECT Customer_ID FROM Booking);
+
+-- Q5. Nested Subquery 
+SELECT Customer_ID, Customer_Name 
+FROM Customer 
+WHERE Customer_ID IN (
+    SELECT Customer_ID FROM Booking 
+    WHERE Room_ID IN (SELECT Room_ID FROM Room WHERE Price > 3000)
+);
+
