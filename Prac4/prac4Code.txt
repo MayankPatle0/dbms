@@ -1,0 +1,167 @@
+
+-- 1. CREATE TABLES
+
+CREATE TABLE Hotel (
+    Hotel_ID INT PRIMARY KEY,
+    Hotel_Name VARCHAR(50),
+    City VARCHAR(30)
+);
+
+CREATE TABLE Department (
+    Dept_ID INT PRIMARY KEY,
+    Dept_Name VARCHAR(30),
+    Hotel_ID INT,
+    FOREIGN KEY (Hotel_ID) REFERENCES Hotel(Hotel_ID)
+);
+
+CREATE TABLE Designation (
+    Designation_ID INT PRIMARY KEY,
+    Designation_Name VARCHAR(30)
+);
+
+CREATE TABLE Shift (
+    Shift_ID INT PRIMARY KEY,
+    Shift_Name VARCHAR(20)
+);
+
+CREATE TABLE Employee (
+    Emp_ID INT PRIMARY KEY,
+    Emp_Name VARCHAR(40),
+    Salary DECIMAL(10,2),
+    Dept_ID INT,
+    Designation_ID INT,
+    Shift_ID INT,
+    FOREIGN KEY (Dept_ID) REFERENCES Department(Dept_ID),
+    FOREIGN KEY (Designation_ID) REFERENCES Designation(Designation_ID),
+    FOREIGN KEY (Shift_ID) REFERENCES Shift(Shift_ID)
+);
+
+CREATE TABLE Room (
+    Room_ID INT PRIMARY KEY,
+    Room_Type VARCHAR(30),
+    Price DECIMAL(10,2),
+    Status VARCHAR(20),
+    Hotel_ID INT,
+    FOREIGN KEY (Hotel_ID) REFERENCES Hotel(Hotel_ID)
+);
+
+CREATE TABLE Customer (
+    Customer_ID INT PRIMARY KEY,
+    Customer_Name VARCHAR(40),
+    Phone VARCHAR(15),
+    Email VARCHAR(50)
+);
+
+CREATE TABLE Booking (
+    Booking_ID INT PRIMARY KEY,
+    Booking_Date DATE,
+    CheckIn DATE,
+    CheckOut DATE,
+    Customer_ID INT,
+    Room_ID INT,
+    FOREIGN KEY (Customer_ID) REFERENCES Customer(Customer_ID),
+    FOREIGN KEY (Room_ID) REFERENCES Room(Room_ID)
+);
+
+-- 2. ALTER TABLE
+
+ALTER TABLE Customer ADD Address VARCHAR(100);
+ALTER TABLE Employee MODIFY Salary DECIMAL(12,2);
+ALTER TABLE Room ADD Floor_No INT;
+
+-- 3. INSERT RECORDS
+
+INSERT INTO Hotel VALUES
+(1,'Grand Palace','Nagpur');
+
+INSERT INTO Department VALUES
+(101,'Reception',1),(102,'Housekeeping',1);
+
+INSERT INTO Designation VALUES
+(1,'Manager'),(2,'Receptionist'),(3,'Cleaner');
+
+INSERT INTO Shift VALUES
+(1,'Morning'),(2,'Evening');
+
+INSERT INTO Employee VALUES
+(201,'Rahul',45000,101,1,1),
+(202,'Aman',25000,101,2,2),
+(203,'Neha',22000,102,3,1);
+
+INSERT INTO Room VALUES
+(301,'Single',1500,'Available',1),
+(302,'Deluxe',3000,'Booked',1);
+
+INSERT INTO Customer VALUES
+(401,'Mayank','9876500000','mayank@gmail.com','Nagpur'),
+(402,'Amit','9999911111','amit@gmail.com','Pune');
+
+INSERT INTO Booking VALUES
+(501,'2026-08-01','2026-08-02','2026-08-05',401,302);
+
+-- 4. DQL (SELECT QUERIES)
+
+-- Display available rooms
+SELECT * FROM Room
+WHERE Status = 'Available';
+
+-- Display customers
+SELECT * FROM Customer;
+
+-- INNER JOIN: Employee and Department
+SELECT e.Emp_ID,e.Emp_Name,e.Salary,d.Dept_Name
+FROM Employee e
+JOIN Department d ON e.Dept_ID = d.Dept_ID;
+
+-- Multiple JOIN: Employee, Designation and Shift
+SELECT e.Emp_Name,des.Designation_Name,s.Shift_Name
+FROM Employee e
+JOIN Designation des ON e.Designation_ID = des.Designation_ID
+JOIN Shift s ON e.Shift_ID = s.Shift_ID;
+
+-- JOIN: Booking and Customer
+SELECT b.Booking_ID,c.Customer_Name,b.Room_ID,b.Booking_Date
+FROM Booking b
+JOIN Customer c ON b.Customer_ID = c.Customer_ID;
+
+-- Multiple JOIN: Booking, Customer and Room
+SELECT b.Booking_ID,c.Customer_Name,r.Room_Type,r.Price
+FROM Booking b
+JOIN Customer c ON b.Customer_ID = c.Customer_ID
+JOIN Room r ON b.Room_ID = r.Room_ID;
+
+-- WHERE condition
+SELECT * FROM Employee
+WHERE Salary > 30000;
+
+-- ORDER BY
+SELECT * FROM Room
+ORDER BY Price DESC;
+
+-- Aggregate functions
+SELECT COUNT(*) AS Total_Employees,
+AVG(Salary) AS Average_Salary
+FROM Employee;
+
+-- 5. TCL (TRANSACTION CONTROL LANGUAGE)
+
+-- COMMIT
+START TRANSACTION;
+UPDATE Employee SET Salary = 48000 WHERE Emp_ID = 202;
+COMMIT;
+
+-- ROLLBACK
+START TRANSACTION;
+UPDATE Room SET Status = 'Maintenance' WHERE Room_ID = 301;
+ROLLBACK;
+
+-- SAVEPOINT
+START TRANSACTION;
+
+UPDATE Employee SET Salary = 55000 WHERE Emp_ID = 201;
+SAVEPOINT salary_update;
+
+UPDATE Room SET Status = 'Maintenance' WHERE Room_ID = 301;
+
+ROLLBACK TO salary_update;
+COMMIT;

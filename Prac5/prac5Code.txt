@@ -1,0 +1,64 @@
+
+-- 1. CREATE TABLES
+
+CREATE TABLE Hotel (Hotel_ID INT PRIMARY KEY, Hotel_Name VARCHAR(30));
+CREATE TABLE Department (Dept_ID INT PRIMARY KEY, Dept_Name VARCHAR(30), Hotel_ID INT, FOREIGN KEY (Hotel_ID) REFERENCES Hotel(Hotel_ID));
+CREATE TABLE Employee (Emp_ID INT PRIMARY KEY, Emp_Name VARCHAR(30), Salary INT, Dept_ID INT, FOREIGN KEY (Dept_ID) REFERENCES Department(Dept_ID));
+CREATE TABLE Customer (Customer_ID INT PRIMARY KEY, Customer_Name VARCHAR(30));
+CREATE TABLE Room (Room_ID INT PRIMARY KEY, Room_Type VARCHAR(20), Hotel_ID INT, FOREIGN KEY (Hotel_ID) REFERENCES Hotel(Hotel_ID));
+CREATE TABLE Booking (Booking_ID INT PRIMARY KEY, Customer_ID INT, Room_ID INT, FOREIGN KEY (Customer_ID) REFERENCES Customer(Customer_ID), FOREIGN KEY (Room_ID) REFERENCES Room(Room_ID));
+
+-- 2. INSERT RECORDS
+
+INSERT INTO Hotel VALUES (1,'Grand Palace'),(2,'Royal Residency'),(3,'Sunshine');
+INSERT INTO Department VALUES (101,'Reception',1),(102,'Finance',1),(201,'Security',2);
+INSERT INTO Employee VALUES (1,'Rahul',45000,101),(2,'Aman',30000,101),(3,'Neha',35000,102);
+INSERT INTO Customer VALUES (1,'Arjun'),(2,'Sneha');
+INSERT INTO Room VALUES (101,'Single',1),(201,'Deluxe',2);
+INSERT INTO Booking VALUES (1001,1,101),(1002,2,201);
+
+-- 3. DIFFERENT TYPES OF JOINS
+
+-- INNER JOIN
+SELECT Hotel_Name,Dept_Name FROM Hotel
+INNER JOIN Department USING(Hotel_ID);
+
+-- LEFT JOIN
+SELECT Hotel_Name,Dept_Name FROM Hotel
+LEFT JOIN Department USING(Hotel_ID);
+
+-- RIGHT JOIN
+SELECT Hotel_Name,Dept_Name FROM Hotel
+RIGHT JOIN Department USING(Hotel_ID);
+
+-- CROSS JOIN
+SELECT Hotel_Name,Room_Type FROM Hotel CROSS JOIN Room;
+
+-- SELF JOIN
+SELECT A.Emp_Name,B.Emp_Name FROM Employee A
+JOIN Employee B ON A.Dept_ID=B.Dept_ID AND A.Emp_ID<B.Emp_ID;
+
+-- NATURAL JOIN
+SELECT * FROM Hotel NATURAL JOIN Department;
+
+-- MULTIPLE TABLE JOIN
+SELECT Customer_Name,Booking_ID,Room_Type,Hotel_Name
+FROM Customer JOIN Booking USING(Customer_ID)
+JOIN Room USING(Room_ID) JOIN Hotel USING(Hotel_ID);
+
+-- JOIN WITH WHERE AND ORDER BY
+SELECT Emp_Name,Salary,Dept_Name FROM Employee
+JOIN Department USING(Dept_ID)
+WHERE Salary>30000 ORDER BY Salary DESC;
+
+-- JOIN WITH GROUP BY
+SELECT Dept_Name,COUNT(Emp_ID) AS Total
+FROM Department LEFT JOIN Employee USING(Dept_ID)
+GROUP BY Dept_ID,Dept_Name;
+
+-- SIMULATED FULL OUTER JOIN
+SELECT Hotel_ID,Hotel_Name,Dept_Name FROM Hotel
+LEFT JOIN Department USING(Hotel_ID)
+UNION
+SELECT Hotel_ID,Hotel_Name,Dept_Name FROM Hotel
+RIGHT JOIN Department USING(Hotel_ID);
